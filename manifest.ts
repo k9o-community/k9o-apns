@@ -52,7 +52,7 @@ export const manifest: ApnsManifest = {
   manifest_version: MANIFEST_VERSION_V2_LAUNCH,
   slug: "apns",
   name: "Apple Push Notifications",
-  version: "0.1.9",
+  version: "0.1.10",
 
   publisher: { name: "Kilimanjaro", url: "https://kilimanjaro.dev" },
 

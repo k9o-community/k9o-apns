@@ -51,7 +51,7 @@ describe("destination hosts per role", () => {
 
 describe("version", () => {
   test("0.1.5: a 5xx is not retried; a display name; bounded vendor codes; absolute destination url, the device lease forwarded", () => {
-    expect(m["version"]).toBe("0.1.9");
+    expect(m["version"]).toBe("0.1.10");
   });
 });
 

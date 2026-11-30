@@ -1,6 +1,6 @@
 {
   "name": "@k9o-ext/apns",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "apns: sends push notifications to iOS devices through Apple's push service with the installer's own Apple developer key (held and attached by the platform)",
   "type": "module",
   "main": "src/main.ts",

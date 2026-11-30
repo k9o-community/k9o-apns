@@ -61,6 +61,37 @@ The extension builds the notification body as `{"aps":{"alert":{"title","body"},
 
 A frame is accepted only when it is a `messaging.send` push frame for platform `ios` and service `apns`, with a non-empty send id (up to 128 characters from `A-Z a-z 0-9 . _ : ~ / -`), device id and lease, an integer recipient index, an integer time to live of at least 1, and a title or text. Anything else is answered `frame_malformed`.
 
+Here is a frame for one sandbox device, and the result the extension returns for it. The frame has no device token.
+
+```ts
+import type { PushFrame, SendResult } from "@k9o-ext/apns";
+
+const frame: PushFrame = {
+  kind: "messaging.send",
+  channel: "push",
+  sendId: "send-1042",
+  recipientIndex: 0,
+  deviceId: "<device-id>",
+  platform: "ios",
+  service: "apns",
+  environment: "sandbox",
+  app: "main", // matches the "main" entry of bundle_ids, e.g. "main:com.example.app"
+  title: "Order shipped",
+  text: "Your order is on its way.",
+  reference: "order-1042",
+  ttlSeconds: 3600,
+  deviceLease: "<one-send-lease>",
+};
+
+// Apple answered 2xx: providerMessageId is the apns-id Apple returned.
+const accepted: SendResult = { result: "accepted", providerMessageId: "<apns-id>" };
+
+// Apple answered Unregistered: the platform can drop the device.
+const rejected: SendResult = { result: "failed", code: "token_invalid", reason: "Unregistered" };
+```
+
+The [usage guide](usage-guide.md) and the [snippets](snippets/) show the set-up, a local run of a send, and how to read each result.
+
 ## 5. Results and failures
 
 The extension adds no error code of its own. A send ends in one of:
@@ -99,7 +130,7 @@ What leaves the platform: one HTTPS request per attempt to Apple's push service,
 | `app_not_configured` | The frame's app has no entry, or the frame names no app and the list does not hold exactly one entry. | Add `<app>:<bundle id>` for that app. |
 | `token_invalid` for every device | Rare; check first for a wrong bundle id (that draws `DeviceTokenNotForTopic`, not `token_invalid`) or the wrong environment. | Check the bundle id and the key's environment role. |
 | `K9O_MESSAGING_PROVIDER_UNAVAILABLE` with `InvalidProviderToken` or `TopicDisallowed` | Apple rejected the key, team id or topic. | Check the key, key id, team id and bundle id. |
-| `payload_too_large` | The title, text and reference together exceed 4096 bytes. | Shorten them. |
+| `K9O_MESSAGING_PUSH_PAYLOAD_INVALID` with reason `payload_too_large` | The title, text and reference together exceed 4096 bytes. | Shorten them. |
 
 ## 9. Run the tests
 
